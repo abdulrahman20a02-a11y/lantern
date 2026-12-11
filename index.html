@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You Love</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #0b0719 0%, #241338 35%, #5c255c 65%, #a83e63 82%, #1d102b 82%, #12091c 100%);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    position: relative;
+  }
+
+  /* النجوم في السماء */
+  .stars {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 80%;
+    background-image: 
+      radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+      radial-gradient(1.5px 1.5px at 80px 120px, #ffe6b3, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 150px 60px, #ffffff, rgba(0,0,0,0)),
+      radial-gradient(2px 2px at 250px 150px, #ffffff, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 320px 40px, #ffe6b3, rgba(0,0,0,0));
+    background-size: 350px 250px;
+    opacity: 0.7;
+    z-index: 1;
+  }
+
+  /* الجبال والبحيرة */
+  .mountains {
+    position: absolute;
+    bottom: 18%;
+    width: 100%;
+    height: 12%;
+    background: #1a0d26;
+    clip-path: polygon(0% 100%, 0% 40%, 15% 65%, 35% 25%, 55% 60%, 75% 20%, 90% 50%, 100% 30%, 100% 100%);
+    z-index: 2;
+  }
+
+  .water {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 18%;
+    background: linear-gradient(to bottom, #421b47 0%, #190b24 100%);
+    z-index: 2;
+  }
+
+  /* القارب والشخص */
+  .boat-container {
+    position: absolute;
+    bottom: 11%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    animation: floatBoat 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes floatBoat {
+    from { transform: translateX(-50%) translateY(0px); }
+    to { transform: translateX(-48%) translateY(-4px); }
+  }
+
+  /* العنوان الرئيسي */
+  #main-title {
+    position: absolute;
+    top: 10%;
+    width: 100%;
+    text-align: center;
+    color: #fff;
+    font-size: 2.5rem;
+    font-style: italic;
+    text-shadow: 0 0 15px rgba(255, 200, 120, 0.6);
+    z-index: 5;
+    transition: opacity 1s ease;
+  }
+
+  /* الفانوس التفاعلي */
+  .hero-lantern {
+    position: absolute;
+    bottom: 35%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 55px;
+    height: 75px;
+    background: radial-gradient(circle at 50% 60%, #fff7cc 10%, #ffaa2b 55%, #d94e1f 95%);
+    border-radius: 22px 22px 14px 14px;
+    box-shadow: 0 0 30px 10px rgba(255, 160, 40, 0.6);
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.4s ease, filter 0.4s ease, bottom 3s ease-in, opacity 1s ease;
+    animation: hoverLantern 2.5s ease-in-out infinite alternate;
+  }
+
+  .hero-lantern::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 6px;
+    background: #3d1609;
+    border-radius: 3px;
+  }
+
+  .lantern-lit {
+    transform: translateX(-50%) scale(1.15) !important;
+    filter: brightness(1.3);
+  }
+
+  @keyframes hoverLantern {
+    from { transform: translateX(-50%) translateY(0); }
+    to { transform: translateX(-50%) translateY(-10px); }
+  }
+
+  #open-hint {
+    position: absolute;
+    bottom: 28%;
+    width: 100%;
+    text-align: center;
+    color: #ffe6b3;
+    font-size: 1.2rem;
+    font-style: italic;
+    opacity: 0;
+    z-index: 10;
+    transition: opacity 0.8s ease;
+    pointer-events: none;
+  }
+
+  /* كانفاس الفوانيس والقلب والكلمة */
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* ورقة الرسالة */
+  .letter-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 5, 20, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    padding: 20px;
+  }
+
+  .letter-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .letter-paper {
+    background: linear-gradient(135deg, #fffdf7 0%, #f5ebd6 100%);
+    width: 100%;
+    max-width: 420px;
+    padding: 30px 25px;
+    border-radius: 8px;
+    box-shadow: 0 0 40px rgba(255, 200, 100, 0.5), inset 0 0 20px rgba(210, 180, 130, 0.3);
+    color: #3a2618;
+    position: relative;
+    transform: scale(0.85);
+    transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .letter-overlay.show .letter-paper {
+    transform: scale(1);
+  }
+
+  .letter-to {
+    text-align: center;
+    font-size: 0.95rem;
+    color: #8c6d53;
+    margin-bottom: 2px;
+  }
+
+  .letter-heading {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: #2b1a0e;
+  }
+
+  .letter-body {
+    font-size: 1.15rem;
+    line-height: 1.65;
+    margin-bottom: 22px;
+    white-space: pre-line;
+  }
+
+  .letter-sign {
+    text-align: right;
+    font-size: 1.25rem;
+    font-style: italic;
+    color: #593a22;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: #8c6d53;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+  <div class="stars"></div>
+  <div class="mountains"></div>
+  <div class="water"></div>
+
+  <!-- رسم القارب -->
+  <div class="boat-container">
+    <svg width="110" height="45" viewBox="0 0 110 45">
+      <path d="M5,30 Q55,48 105,30 Q80,36 55,36 Q30,36 5,30 Z" fill="#0d0614"/>
+      <circle cx="53" cy="18" r="5" fill="#0d0614"/>
+      <path d="M45,32 Q53,21 61,32 Z" fill="#0d0614"/>
+    </svg>
+  </div>
+
+  <!-- ✏️ 1. العنوان اللي بيظهر في البداية -->
+  <h1 id="main-title">For You Love</h1>
+
+  <!-- الفانوس الأول ثم الثاني -->
+  <div id="lantern" class="hero-lantern"></div>
+  <div id="open-hint">Open it</div>
+
+  <canvas id="canvas"></canvas>
+
+  <!-- ✏️ 2. محتوى الرسالة اللي بتفتح في الآخر -->
+  <div id="letter-overlay" class="letter-overlay">
+    <div class="letter-paper">
+      <button class="close-btn" onclick="resetScene()">✕</button>
+      <div class="letter-to">To</div>
+      <div class="letter-heading" id="letter-name">My love</div>
+      <div class="letter-body" id="letter-text">They say every lantern that rises to the sky carries a wish. I only had one, so I had to repeat it a thousand times.
+
+They all say the same thing: that you stay, that we keep going, that this feeling I get when you arrive never fades.
+
+If you ever doubt what you mean to me, look up.</div>
+      <div class="letter-sign" id="letter-signature">Your favorite person</div>
+    </div>
+  </div>
+
+<script>
+  // ==========================================
+  // ✏️ إعدادات النصوص الشخصية (عدل هنا براحتك)
+  // ==========================================
+  const CONFIG = {
+    startTitle: "For You Love",          // العنوان فوق في الأول
+    skyText: "My Wife ",                  // الكلمة اللي بتترسم بالفوانيس في السماء (يفضل بالإنجليزي عشان شكل الخط)
+    openHintText: "I will love you until the last moment of my life ",             // الكلمة اللي تحت الفانوس التاني
+    recipientName: "My love Mariam",            // الاسم في بداية الرسالة (تقدر تكتب اسم الشخص أو تاريخ)
+    messageBody: `They say every lantern that rises to the sky carries a wish. I only had one, so I had to repeat it a thousand times.\n\nThey all say the same thing: that you stay, that we keep going, that this feeling I get when you arrive never fades.\n\nIf you ever doubt what you mean to me, look up.`,
+    signature: "You will always be my favorite person in the world (My Wife)"    // التوقيع في آخر الرسالة (تقدر تكتب اسمك أو التاريخ)
+  };
+
+  // تطبيق النصوص
+  document.getElementById('main-title').innerText = CONFIG.startTitle;
+  document.getElementById('open-hint').innerText = CONFIG.openHintText;
+  document.getElementById('letter-name').innerText = CONFIG.recipientName;
+  document.getElementById('letter-text').innerText = CONFIG.messageBody;
+  document.getElementById('letter-signature').innerText = CONFIG.signature;
+
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const lantern = document.getElementById('lantern');
+  const mainTitle = document.getElementById('main-title');
+  const openHint = document.getElementById('open-hint');
+  const letterOverlay = document.getElementById('letter-overlay');
+
+  let stage = 0; // 0: البداية, 1: فوانيس وقلب وكلمة, 2: فانوس الرسالة
+  let particles = [];
+  let bgLanterns = [];
+  let animationFrame;
+
+  class Particle {
+    constructor(x, y, targetX, targetY) {
+      this.x = x;
+      this.y = y;
+      this.targetX = targetX;
+      this.targetY = targetY;
+      this.size = Math.random() * 2.5 + 1.5;
+      this.speed = Math.random() * 0.04 + 0.02;
+      this.color = Math.random() > 0.3 ? '#ffb84d' : '#fff0b3';
+    }
+    update() {
+      this.x += (this.targetX - this.x) * this.speed;
+      this.y += (this.targetY - this.y) * this.speed;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#ff8800';
+      ctx.fill();
+    }
+  }
+
+  class RisingLantern {
+    constructor() {
+      this.reset();
+      this.y = height * 0.8 + Math.random() * 100;
+    }
+    reset() {
+      this.x = Math.random() * width;
+      this.y = height * 0.82;
+      this.speedY = Math.random() * 1.5 + 0.8;
+      this.speedX = (Math.random() - 0.5) * 0.6;
+      this.size = Math.random() * 5 + 3;
+      this.opacity = Math.random() * 0.7 + 0.3;
+    }
+    update() {
+      this.y -= this.speedY;
+      this.x += this.speedX;
+      if (this.y < -20) this.opacity -= 0.02;
+    }
+    draw() {
+      if (this.opacity <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = this.opacity;
+      ctx.fillStyle = '#ffaa33';
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#ff6600';
+      ctx.beginPath();
+      ctx.roundRect(this.x, this.y, this.size, this.size * 1.3, 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function getHeartPoints(count) {
+    const pts = [];
+    const scale = Math.min(width, height) * 0.022;
+    const centerX = width / 2;
+    const centerY = height * 0.36;
+    for (let i = 0; i < count; i++) {
+      const t = (i / count) * Math.PI * 2;
+      const r = Math.sqrt(Math.random());
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      pts.push({
+        x: centerX + x * scale * (0.7 + 0.3 * r),
+        y: centerY + y * scale * (0.7 + 0.3 * r)
+      });
+    }
+    return pts;
+  }
+
+  function getTextPoints(text) {
+    const tempCanvas = document.createElement('canvas');
+    const tCtx = tempCanvas.getContext('2d');
+    tempCanvas.width = width;
+    tempCanvas.height = height;
+    const fontSize = Math.min(width * 0.16, 85);
+    tCtx.font = `italic bold ${fontSize}px 'Cormorant Garamond', Georgia, serif`;
+    tCtx.fillStyle = '#fff';
+    tCtx.textAlign = 'center';
+    tCtx.fillText(text, width / 2, height * 0.35);
+
+    const imgData = tCtx.getImageData(0, 0, width, height).data;
+    const pts = [];
+    const step = 4;
+    for (let y = 0; y < height; y += step) {
+      for (let x = 0; x < width; x += step) {
+        if (imgData[(y * width + x) * 4 + 3] > 128) {
+          pts.push({ x, y });
+        }
+      }
+    }
+    return pts;
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    bgLanterns.forEach(l => { l.update(); l.draw(); });
+    particles.forEach(p => { p.update(); p.draw(); });
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  lantern.addEventListener('click', () => {
+    if (stage === 0) {
+      stage = 1;
+      lantern.classList.add('lantern-lit');
+      mainTitle.style.opacity = '0';
+
+      setTimeout(() => {
+        lantern.style.bottom = '110%';
+        lantern.style.opacity = '0';
+      }, 400);
+
+      // إطلاق فوانيس كتير
+      for (let i = 0; i < 160; i++) {
+        bgLanterns.push(new RisingLantern());
+      }
+      animate();
+
+      // تشكيل القلب بعد 3.5 ثانية
+      setTimeout(() => {
+        const heartPts = getHeartPoints(450);
+        particles = heartPts.map(pt => new Particle(
+          width / 2 + (Math.random() - 0.5) * 150,
+          height * 0.7,
+          pt.x,
+          pt.y
+        ));
+      }, 3500);
+
+      // تحويل القلب لكلمة بعد 7.5 ثانية
+      setTimeout(() => {
+        const textPts = getTextPoints(CONFIG.skyText);
+        particles = textPts.map((pt, idx) => {
+          const existing = particles[idx % particles.length];
+          return new Particle(
+            existing ? existing.x : width / 2,
+            existing ? existing.y : height * 0.35,
+            pt.x,
+            pt.y
+          );
+        });
+      }, 7500);
+
+      // ظهور الفانوس التاني لفتح الرسالة بعد 10.5 ثانية
+      setTimeout(() => {
+        stage = 2;
+        lantern.classList.remove('lantern-lit');
+        lantern.style.transition = 'none';
+        lantern.style.bottom = '35%';
+        setTimeout(() => {
+          lantern.style.transition = 'opacity 1s ease, transform 0.4s ease';
+          lantern.style.opacity = '1';
+          openHint.style.opacity = '1';
+        }, 50);
+      }, 10500);
+
+    } else if (stage === 2) {
+      openHint.style.opacity = '0';
+      lantern.style.opacity = '0';
+      letterOverlay.classList.add('show');
+    }
+  });
+
+  function resetScene() {
+    letterOverlay.classList.remove('show');
+    lantern.style.opacity = '1';
+    openHint.style.opacity = '1';
+  }
+</script>
+</body>
+</html>
